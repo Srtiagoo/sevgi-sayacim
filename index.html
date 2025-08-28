@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sevgi Sayacı</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#1b1230;
+      --text:#fff;
+      --accent:#ff3b6b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg,var(--bg1),var(--bg2));
+      font-family: "Inter", Arial, sans-serif;
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      text-align:center;
+      padding:24px;
+    }
+
+    .wrap{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:center;
+      max-width:900px;
+      width:100%;
+    }
+
+    .clock{
+      font-size: clamp(40px, 10vw, 96px);
+      letter-spacing:4px;
+      font-weight:700;
+      background: linear-gradient(90deg,#fff,#ffd1e0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+
+    .heart{
+      font-size: clamp(64px, 16vw, 170px);
+      transform-origin:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+      will-change:transform, filter;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.45));
+    }
+
+    /* CSS pulse animation applied when .pulse class added */
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      25%  { transform: scale(1.18); }
+      45%  { transform: scale(0.98); }
+      70%  { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse{
+      animation: pulse 700ms cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .heart-emoji{
+      display:inline-block;
+      transform-origin:center;
+      backface-visibility:hidden;
+      filter: drop-shadow(0 6px 18px rgba(255,59,107,0.25));
+    }
+
+    .message{
+      font-size: clamp(16px, 3.2vw, 28px);
+      color: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.03);
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(11,10,15,0.5);
+    }
+
+    .sub{
+      font-size:12px;
+      color:rgba(255,255,255,0.45);
+      margin-top:6px;
+    }
+
+    /* small screen spacing */
+    @media (max-width:420px){
+      .wrap{gap:12px}
+      .message{padding:8px 12px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="clock" class="clock">00:00</div>
+
+    <div id="heart" class="heart" aria-hidden="true">
+      <span class="heart-emoji" id="heartEmoji">❤️</span>
+    </div>
+
+    <div class="message">Bir gün daha seni seviyorum 💕</div>
+    <div class="sub">Sayfa her saniye güncellenir. {00:00} görünce de aynı olur — kalp devam eder.</div>
+  </div>
+
+  <script>
+    // Saat güncelleme (HH:MM)
+    const clockEl = document.getElementById('clock');
+    function updateClock(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      clockEl.textContent = `${hh}:${mm}`;
+    }
+    updateClock();
+    // her saniye güncelle (saniyeye göre kalp atışı senkronu için)
+    setInterval(updateClock, 1000);
+
+    // Kalp atışı animasyonu (sessiz)
+    const heart = document.getElementById('heart');
+    const heartEmoji = document.getElementById('heartEmoji');
+
+    // Pulse'ı saniyenin başına yakın tetikle - daha doğal hissettirir
+    function beatOnce(){
+      heartEmoji.classList.remove('pulse');
+      // trigger reflow for guaranteed restart
+      void heartEmoji.offsetWidth;
+      heartEmoji.classList.add('pulse');
+    }
+
+    // İlk anda biraz gecikmeli başlat
+    setTimeout(beatOnce, 300);
+
+    // Her saniye vuruyor gibi göster (700ms animasyon fikirli)
+    setInterval(beatOnce, 1000);
+
+    // Erişilebilirlik: animasyonu durdurmak için reduced-motion kontrolü
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){
+      heartEmoji.classList.remove('pulse');
+      // durdur
+      clearInterval();
+    }
+  </script>
+</body>
+</html>
